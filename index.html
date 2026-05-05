@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scientific Calculator Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-4 overflow-hidden">
+
+  <!-- Background Glow Effects -->
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute top-10 left-10 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-10 right-10 w-72 h-72 bg-purple-500/20 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Calculator -->
+  <div class="relative w-full max-w-md backdrop-blur-2xl bg-white/10 border border-white/10 shadow-2xl rounded-3xl p-5">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-4">
+      <h1 class="text-white text-xl font-bold tracking-wide">Scientific Calculator</h1>
+      <span class="text-cyan-300 text-sm font-medium">PRO</span>
+    </div>
+
+    <!-- Display -->
+    <div class="bg-slate-950/80 rounded-2xl p-4 mb-5 border border-white/5 shadow-inner">
+      <input
+        type="text"
+        id="display"
+        class="w-full bg-transparent text-right text-white text-4xl font-semibold outline-none"
+        placeholder="0"
+        readonly
+      />
+    </div>
+
+    <!-- Buttons -->
+    <div class="grid grid-cols-4 gap-3">
+
+      <!-- Row 1 -->
+      <button onclick="clearDisplay()" class="btn-red">AC</button>
+      <button onclick="deleteLast()" class="btn-red">DEL</button>
+      <button onclick="appendValue('%')" class="btn-purple">%</button>
+      <button onclick="appendValue('/')" class="btn-blue">÷</button>
+
+      <!-- Row 2 -->
+      <button onclick="appendFunction('sin(')" class="btn-purple">sin</button>
+      <button onclick="appendFunction('cos(')" class="btn-purple">cos</button>
+      <button onclick="appendFunction('tan(')" class="btn-purple">tan</button>
+      <button onclick="appendValue('*')" class="btn-blue">×</button>
+
+      <!-- Row 3 -->
+      <button onclick="appendFunction('log(')" class="btn-purple">log</button>
+      <button onclick="appendFunction('sqrt(')" class="btn-purple">√</button>
+      <button onclick="appendValue('π')" class="btn-purple">π</button>
+      <button onclick="appendValue('-')" class="btn-blue">−</button>
+
+      <!-- Row 4 -->
+      <button onclick="appendValue('(')" class="btn-purple">(</button>
+      <button onclick="appendValue(')')" class="btn-purple">)</button>
+      <button onclick="appendValue('7')" class="btn-dark">7</button>
+      <button onclick="appendValue('+')" class="btn-blue row-span-2 h-full">+</button>
+
+      <!-- Row 5 -->
+      <button onclick="appendValue('8')" class="btn-dark">8</button>
+      <button onclick="appendValue('9')" class="btn-dark">9</button>
+      <button onclick="appendValue('4')" class="btn-dark">4</button>
+
+      <!-- Row 6 -->
+      <button onclick="appendValue('5')" class="btn-dark">5</button>
+      <button onclick="appendValue('6')" class="btn-dark">6</button>
+      <button onclick="appendValue('1')" class="btn-dark">1</button>
+      <button onclick="appendValue('**2')" class="btn-purple">x²</button>
+
+      <!-- Row 7 -->
+      <button onclick="appendValue('2')" class="btn-dark">2</button>
+      <button onclick="appendValue('3')" class="btn-dark">3</button>
+      <button onclick="appendValue('0')" class="btn-dark">0</button>
+      <button onclick="calculate()" class="btn-gold">=</button>
+
+      <!-- Row 8 -->
+      <button onclick="appendValue('.')" class="btn-dark col-span-4">.</button>
+
+    </div>
+  </div>
+
+  <!-- Custom Button Styles -->
+  <style>
+    .btn-dark {
+      @apply bg-slate-800/80 hover:bg-slate-700 text-white font-semibold py-4 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg;
+    }
+
+    .btn-blue {
+      @apply bg-gradient-to-br from-cyan-500 to-blue-600 hover:opacity-90 text-white font-bold py-4 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg;
+    }
+
+    .btn-purple {
+      @apply bg-gradient-to-br from-violet-500 to-purple-700 hover:opacity-90 text-white font-semibold py-4 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg;
+    }
+
+    .btn-red {
+      @apply bg-gradient-to-br from-red-500 to-rose-700 hover:opacity-90 text-white font-semibold py-4 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg;
+    }
+
+    .btn-gold {
+      @apply bg-gradient-to-br from-amber-400 to-orange-500 hover:opacity-90 text-white font-bold py-4 rounded-2xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg;
+    }
+  </style>
+
+  <!-- JavaScript -->
+  <script>
+    const display = document.getElementById("display");
+
+    function appendValue(value) {
+      display.value += value;
+    }
+
+    function appendFunction(func) {
+      display.value += func;
+    }
+
+    function clearDisplay() {
+      display.value = "";
+    }
+
+    function deleteLast() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    function toRadians(degrees) {
+      return degrees * (Math.PI / 180);
+    }
+
+    function calculate() {
+      try {
+        let expression = display.value.toLowerCase();
+
+        // π
+        expression = expression.replace(/π/g, Math.PI);
+
+        // Percentage
+        expression = expression.replace(/(\d+(\.\d+)?)%/g, "($1/100)");
+
+        // Resolve scientific functions
+        while (
+          /sin\([^()]+\)|cos\([^()]+\)|tan\([^()]+\)|log\([^()]+\)|sqrt\([^()]+\)/.test(expression)
+        ) {
+          expression = expression.replace(/sin\(([^()]+)\)/g, (_, num) =>
+            Math.sin(toRadians(eval(num)))
+          );
+
+          expression = expression.replace(/cos\(([^()]+)\)/g, (_, num) =>
+            Math.cos(toRadians(eval(num)))
+          );
+
+          expression = expression.replace(/tan\(([^()]+)\)/g, (_, num) =>
+            Math.tan(toRadians(eval(num)))
+          );
+
+          expression = expression.replace(/log\(([^()]+)\)/g, (_, num) =>
+            Math.log10(eval(num))
+          );
+
+          expression = expression.replace(/sqrt\(([^()]+)\)/g, (_, num) =>
+            Math.sqrt(eval(num))
+          );
+        }
+
+        let result = eval(expression);
+
+        if (!isFinite(result)) {
+          display.value = "Error";
+        } else {
+          display.value = Number.isInteger(result)
+            ? result
+            : parseFloat(result.toFixed(8));
+        }
+
+      } catch {
+        display.value = "Error";
+      }
+    }
+
+    // Keyboard Support
+    document.addEventListener("keydown", function(event) {
+      const key = event.key.toLowerCase();
+
+      if (!isNaN(key) || "+-*/.%()".includes(key)) {
+        appendValue(key);
+      }
+      else if (key === "enter") {
+        event.preventDefault();
+        calculate();
+      }
+      else if (key === "backspace") {
+        deleteLast();
+      }
+      else if (key === "escape") {
+        clearDisplay();
+      }
+    });
+  </script>
+
+</body>
+</html>
